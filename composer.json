@@ -23,6 +23,7 @@
         "laravel/socialite": "^5.12",
         "laravel/tinker": "^2.8",
         "lemonsqueezy/laravel": "dev-main",
+        "phpseclib/phpseclib": "^3.0",
         "resend/resend-php": "^0.13.0",
         "sentry/sentry-laravel": "^4.4",
         "spatie/browsershot": "^4.0",

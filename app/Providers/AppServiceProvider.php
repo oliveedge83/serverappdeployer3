@@ -14,7 +14,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->bind(
+            \GuzzleHttp\ClientInterface::class,
+            \GuzzleHttp\Client::class
+        );
     }
 
     /**

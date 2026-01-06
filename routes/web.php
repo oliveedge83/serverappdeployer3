@@ -113,4 +113,13 @@ Route::middleware([
     Route::middleware([Subscribed::class])->group(function () {
         // Add endpoints that are only for subscribed users
     });
+
+    // Provisioning Module Routes
+    Route::prefix('provisioning')->name('provisioning.')->controller(\App\Http\Controllers\ProvisioningController::class)->group(function() {
+        Route::get('/', 'index')->name('index');
+        Route::get('/{id}', 'show')->name('show');
+        Route::get('/{id}/status', 'status')->name('status');
+        Route::get('/{id}/credentials', 'downloadCredentials')->name('credentials.download');
+    });
+
 });
