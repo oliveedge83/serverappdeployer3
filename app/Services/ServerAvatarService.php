@@ -172,6 +172,52 @@ class ServerAvatarService
         return $response['command'];
     }
 
+    /**
+     * Create server using direct installation API
+     * Matches the exact format: curl --location 'https://api.serveravatar.com/organizations/2152/direct-installation/generate-command'
+     */
+    public function createServerDirectInstallation(string $name, string $webServer, string $databaseType, bool $nodejs, string $ip, string $rootPassword, int $sshPort = 22): array
+    {
+        $uri = "/organizations/{$this->organizationId}/direct-installation/generate-command";
+
+        $payload = [
+            'name' => $name,
+            'web_server' => $webServer,
+            'database_type' => $databaseType,
+            'nodejs' => $nodejs ? 1 : 0,
+            'root_password_available' => 1,
+            'ip' => $ip,
+            'ssh_port' => $sshPort,
+            'root_password' => $rootPassword,
+            'forceCleanup' => 1
+        ];
+
+        Log::info('ServerAvatar direct installation request', [
+            'uri' => $uri,
+            'payload' => $payload
+        ]);
+
+        $response = $this->request('POST', $uri, ['json' => $payload]);
+
+        Log::info('ServerAvatar direct installation response', [
+            'response' => $response
+        ]);
+
+        // Extract server_id from the API response structure
+        // The API returns: {"server": {"id": 123, ...}, "message": "..."}
+        $serverId = $response['server']['id'] ?? $response['response']['server']['id'] ?? $response['server_id'] ?? $response['id'] ?? null;
+
+        if (! $serverId) {
+            throw new ServerException('ServerAvatar direct installation response missing server_id. Response structure: ' . json_encode($response));
+        }
+
+        return [
+            'success' => true,
+            'server_id' => $serverId,
+            'response' => $response
+        ];
+    }
+
     public function getServer(int $serverId): array
     {
         $uri = "/organizations/{$this->organizationId}/servers/{$serverId}";
